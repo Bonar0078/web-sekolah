@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Keuangan</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="container py-4">
+    <h2 class="mb-4">💰 Manajemen Keuangan</h2>
+
+    <!-- Form Pemasukan -->
+    <div class="card mb-4">
+      <div class="card-header">Form Pemasukan</div>
+      <div class="card-body">
+        <form
+          id="formPemasukan"
+          onsubmit="return tambahData(event, 'Pemasukan')"
+        >
+          <div class="mb-3">
+            <label class="form-label">Tanggal</label>
+            <input type="date" class="form-control" id="tglP" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sumber Dana</label>
+            <input class="form-control" type="text" id="ketP" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Jumlah</label>
+            <input class="form-control" type="number" id="jmlP" required />
+          </div>
+          <button type="submit" class="btn btn-success">
+            Tambah Pemasukan
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Form Pengeluaran -->
+    <div class="card mb-4">
+      <div class="card-header">Form Pengeluaran</div>
+      <div class="card-body">
+        <form
+          id="formPengeluaran"
+          onsubmit="return tambahData(event, 'Pengeluaran')"
+        >
+          <div class="mb-3">
+            <label class="form-label">Tanggal</label>
+            <input type="date" class="form-control" id="tglK" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Jenis Pengeluaran</label>
+            <input class="form-control" type="text" id="ketK" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Jumlah</label>
+            <input class="form-control" type="number" id="jmlK" required />
+          </div>
+          <button type="submit" class="btn btn-danger">
+            Tambah Pengeluaran
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tabel Pemasukan -->
+    <h4>Pemasukan</h4>
+    <div id="status1" class="text-muted mb-2">Loading...</div>
+    <table class="table table-bordered" id="tablePemasukan">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Sumber Dana</th>
+          <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- Tabel Pengeluaran -->
+    <h4 class="mt-4">Pengeluaran</h4>
+    <div id="status2" class="text-muted mb-2">Loading...</div>
+    <table class="table table-bordered" id="tablePengeluaran">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis Pengeluaran</th>
+          <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- Grand Total -->
+    <div class="alert alert-info mt-4">
+      <strong>💵 <span id="saldoBox">0</span></strong>
+    </div>
+
+    <script>
+      const API_URL =
+        "https://script.google.com/macros/s/AKfycbzPRYqnWwVDqy2cfhEI2Uq2rwuUJR5vcwOFfF7eV9-Vq2oC0BQDVyMm2nA4cnl2gkoi/exec"; // ganti dengan Web App URL
+      const GID_PEMASUKAN = "0"; // ganti dengan gid sheet pemasukan
+      const GID_PENGELUARAN = "1457048001"; // ganti dengan gid sheet pengeluaran
+
+      let totalPemasukan = 0;
+      let totalPengeluaran = 0;
+
+      async function loadData() {
+        try {
+          const pemasukanRes = await fetch(
+            API_URL + "?action=get&type=pemasukan"
+          );
+          const pemasukanData = await pemasukanRes.json();
+
+          const pengeluaranRes = await fetch(
+            API_URL + "?action=get&type=pengeluaran"
+          );
+          const pengeluaranData = await pengeluaranRes.json();
+
+          renderTable("tablePemasukan", pemasukanData.data);
+          renderTable("tablePengeluaran", pengeluaranData.data);
+
+          updateSaldo(pemasukanData.data, pengeluaranData.data);
+        } catch (err) {
+          console.error("❌ Error loadData:", err);
+        }
+      }
+
+      function renderTable(id, rows) {
+        const tbody = document.querySelector(`#${id} tbody`);
+        tbody.innerHTML = "";
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          Object.values(r).forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateSaldo(pemasukan, pengeluaran) {
+        let totalPemasukan = pemasukan.reduce(
+          (a, b) => a + Number(b["Jumlah"] || 0),
+          0
+        );
+        let totalPengeluaran = pengeluaran.reduce(
+          (a, b) => a + Number(b["Jumlah"] || 0),
+          0
+        );
+        let saldo = totalPemasukan - totalPengeluaran;
+        document.getElementById(
+          "saldoBox"
+        ).textContent = `Saldo Akhir: Rp ${saldo.toLocaleString("id-ID")}`;
+      }
+
+      async function tambahData(payload) {
+        try {
+          const res = await fetch(APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const json = await res.json();
+          if (json.status === "success") {
+            await loadData();
+          } else {
+            alert("Gagal simpan data!");
+          }
+        } catch (err) {
+          console.error("❌ Error simpan:", err);
+        }
+      }
+      // event listener form pemasukan
+      document
+        .getElementById("formPemasukan")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const payload = {
+            type: "pemasukan",
+            tanggal: document.getElementById("tglP").value,
+            sumber: document.getElementById("ketP").value,
+            jumlah: parseFloat(document.getElementById("jmlP").value),
+          };
+          tambahData(payload);
+          e.target.reset();
+        });
+
+      // event listener form pengeluaran
+      document
+        .getElementById("formPengeluaran")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const payload = {
+            type: "pengeluaran",
+            tanggal: document.getElementById("tglK").value,
+            jenis: document.getElementById("ketK").value,
+            jumlah: parseFloat(document.getElementById("jmlK").value),
+          };
+          tambahData(payload);
+          e.target.reset();
+        });
+
+      // Load awal
+      loadData();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keuangan Sederhana</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f7f7fb;
+      }
+      .card {
+        border: 0;
+        border-radius: 1rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      }
+      .nav-pills .nav-link.active {
+        background: #4f46e5;
+      }
+      .table thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 1;
+      }
+      .amount {
+        text-align: right;
+      }
+      tfoot td {
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container py-4">
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-12">
+          <div class="card h-100">
+            <div class="card-body">
+              <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="nav-link active"
+                    id="pemasukan-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#pemasukan"
+                    type="button"
+                    role="tab"
+                  >
+                    Pemasukan
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="nav-link"
+                    id="pengeluaran-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#pengeluaran"
+                    type="button"
+                    role="tab"
+                  >
+                    Pengeluaran
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button
+                    class="nav-link"
+                    id="pengeluaran-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#ringkasan"
+                    type="button"
+                    role="tab"
+                  >
+                    Ringkasan
+                  </button>
+                </li>
+              </ul>
+              <div class="tab-content" id="pills-tabContent">
+                <!-- PEMASUKAN -->
+                <div
+                  class="tab-pane fade show active"
+                  id="pemasukan"
+                  role="tabpanel"
+                >
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                      <label class="form-label">Tanggal</label>
+                      <input type="date" id="inTanggal" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Sumber Dana</label>
+                      <input
+                        type="text"
+                        id="inSumber"
+                        class="form-control"
+                        placeholder="Gaji, Bonus, dll."
+                      />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Jumlah (Rp)</label>
+                      <input
+                        type="number"
+                        id="inJumlah"
+                        class="form-control"
+                        min="0"
+                        step="100"
+                      />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                      <button class="btn btn-primary w-100" id="btnAddIn">
+                        Tambah
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive" style="max-height: 360px">
+                    <table
+                      class="table table-sm table-striped align-middle"
+                      id="tblIn"
+                    >
+                      <thead>
+                        <tr>
+                          <th style="width: 130px">Tanggal</th>
+                          <th>Sumber Dana</th>
+                          <th class="text-end" style="width: 160px">Jumlah</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                      <tfoot>
+                        <tr>
+                          <td colspan="2">Total Pemasukan</td>
+                          <td class="text-end" id="totalIn">Rp0</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- PENGELUARAN -->
+                <div class="tab-pane fade" id="pengeluaran" role="tabpanel">
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                      <label class="form-label">Tanggal</label>
+                      <input type="date" id="outTanggal" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Jenis Pengeluaran</label>
+                      <input
+                        type="text"
+                        id="outJenis"
+                        class="form-control"
+                        placeholder="Makan, Transport, dll."
+                      />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Jumlah (Rp)</label>
+                      <input
+                        type="number"
+                        id="outJumlah"
+                        class="form-control"
+                        min="0"
+                        step="100"
+                      />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                      <button class="btn btn-danger w-100" id="btnAddOut">
+                        Tambah
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive" style="max-height: 360px">
+                    <table
+                      class="table table-sm table-striped align-middle"
+                      id="tblOut"
+                    >
+                      <thead>
+                        <tr>
+                          <th style="width: 130px">Tanggal</th>
+                          <th>Jenis Pengeluaran</th>
+                          <th class="text-end" style="width: 160px">Jumlah</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                      <tfoot>
+                        <tr>
+                          <td colspan="2">Total Pengeluaran</td>
+                          <td class="text-end" id="totalOut">Rp0</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+                <!-- RINGKASAN -->
+                <div class="tab-pane fade" id="ringkasan" role="tabpanel">
+                  <div class="col-lg-12">
+                    <div class="card h-100">
+                      <div class="card-body">
+                        <h5 class="mb-3">Ringkasan</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                          <span>Total Pemasukan</span>
+                          <strong id="sumIn">Rp0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                          <span>Total Pengeluaran</span>
+                          <strong id="sumOut">Rp0</strong>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between fs-5">
+                          <span>Saldo Akhir</span>
+                          <strong id="saldo">Rp0</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <label for="bulan">Pilih Bulan:</label>
+                    <input type="month" id="bulan" class="form-control" />
+
+                    <button
+                      class="btn btn-success mt-2"
+                      onclick="exportToCSV('Pemasukan')"
+                    >
+                      Export Pemasukan
+                    </button>
+                    <button
+                      class="btn btn-danger mt-2"
+                      onclick="exportToCSV('Pengeluaran')"
+                    >
+                      Export Pengeluaran
+                    </button>
+                    <button class="btn btn-danger mt-2" onclick="exportToExcel('Pemasukan')">
+                      Export Excel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-muted small mt-3">
+        Data disimpan di Google Sheets melalui Google Apps Script WebApp.
+      </p>
+    </div>
+
+    <script>
+      const API_URL =
+        "https://script.google.com/macros/s/AKfycbxzYCRRz5LvcNTJAfvv_5dRfgu5IEvxprR8MWdF6cgfp4H3OuDNU3wsejgZBhiv9q-_/exec"; // ganti dengan URL WebApp Apps Script kamu
+
+      const fmtRp = (n) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(n || 0);
+
+      function formatDateOnly(dateString) {
+        if (!dateString) return "";
+        const d = new Date(dateString);
+        if (isNaN(d)) return dateString; // kalau bukan tanggal valid, biarkan apa adanya
+        return d.toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+      }
+
+      async function loadData() {
+        const resIn = await fetch(`${API_URL}?sheet=Pemasukan`);
+        const dataIn = await resIn.json();
+        const resOut = await fetch(`${API_URL}?sheet=Pengeluaran`);
+        const dataOut = await resOut.json();
+
+        // Render Pemasukan
+        const tbodyIn = document.querySelector("#tblIn tbody");
+        tbodyIn.innerHTML = "";
+        let totalIn = 0;
+        dataIn.forEach((row) => {
+          totalIn += Number(row["Jumlah"]) || 0;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+           <td>${formatDateOnly(row["Tanggal"] || "")}</td>
+          <td>${row["Sumber Dana"] || ""}</td>
+          <td class="text-end">${fmtRp(row["Jumlah"])}</td>`;
+          tbodyIn.appendChild(tr);
+        });
+        document.getElementById("totalIn").textContent = fmtRp(totalIn);
+
+        // Render Pengeluaran
+        const tbodyOut = document.querySelector("#tblOut tbody");
+        tbodyOut.innerHTML = "";
+        let totalOut = 0;
+        dataOut.forEach((row) => {
+          totalOut += Number(row["Jumlah"]) || 0;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+         <td>${formatDateOnly(row["Tanggal"] || "")}</td>
+          <td>${row["Jenis Pengeluaran"] || ""}</td>
+          <td class="text-end">${fmtRp(row["Jumlah"])}</td>`;
+          tbodyOut.appendChild(tr);
+        });
+        document.getElementById("totalOut").textContent = fmtRp(totalOut);
+
+        // Ringkasan
+        document.getElementById("sumIn").textContent = fmtRp(totalIn);
+        document.getElementById("sumOut").textContent = fmtRp(totalOut);
+        document.getElementById("saldo").textContent = fmtRp(
+          totalIn - totalOut
+        );
+      }
+
+      function showAlert(message, type = "success") {
+        const alertBox = document.createElement("div");
+        alertBox.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3`;
+        alertBox.style.zIndex = "2000";
+        alertBox.textContent = message;
+        document.body.appendChild(alertBox);
+
+        setTimeout(() => {
+          alertBox.remove();
+        }, 3000);
+      }
+
+      document
+        .getElementById("btnAddIn")
+        .addEventListener("click", async () => {
+          const tanggal = document.getElementById("inTanggal").value;
+          const sumber = document.getElementById("inSumber").value.trim();
+          const jumlah = Number(document.getElementById("inJumlah").value || 0);
+
+          if (!tanggal || !sumber || !jumlah)
+            return showAlert("Mohon lengkapi data pemasukan.", "danger");
+
+          await fetch(API_URL, {
+            method: "POST",
+            body: new URLSearchParams({
+              sheet: "Pemasukan",
+              tanggal,
+              sumber,
+              jumlah,
+            }),
+          });
+
+          // ✅ reset form
+          document.getElementById("inTanggal").value = "";
+          document.getElementById("inSumber").value = "";
+          document.getElementById("inJumlah").value = "";
+
+          showAlert("Data pemasukan berhasil ditambahkan!", "success");
+          loadData();
+        });
+
+      document
+        .getElementById("btnAddOut")
+        .addEventListener("click", async () => {
+          const tanggal = document.getElementById("outTanggal").value;
+          const jenis = document.getElementById("outJenis").value.trim();
+          const jumlah = Number(
+            document.getElementById("outJumlah").value || 0
+          );
+
+          if (!tanggal || !jenis || !jumlah)
+            return showAlert("Mohon lengkapi data pengeluaran.", "danger");
+
+          await fetch(API_URL, {
+            method: "POST",
+            body: new URLSearchParams({
+              sheet: "Pengeluaran",
+              tanggal,
+              jenis,
+              jumlah,
+            }),
+          });
+
+          // ✅ reset form
+          document.getElementById("outTanggal").value = "";
+          document.getElementById("outJenis").value = "";
+          document.getElementById("outJumlah").value = "";
+
+          showAlert("Data pengeluaran berhasil ditambahkan!", "success");
+          loadData();
+        });
+
+      loadData();
+
+      function exportToCSV(sheet) {
+        const bulan = document.getElementById("bulan").value; // format yyyy-mm
+        if (!bulan) {
+          alert("Pilih bulan dulu!");
+          return;
+        }
+
+        fetch(`${API_URL}?sheet=${sheet}`)
+          .then((res) => res.json())
+          .then((data) => {
+            // filter data sesuai bulan
+            const filtered = data.filter((row) => {
+              if (!row.Tanggal) return false;
+              const tgl = new Date(row.Tanggal);
+              const ym = `${tgl.getFullYear()}-${String(
+                tgl.getMonth() + 1
+              ).padStart(2, "0")}`;
+              return ym === bulan;
+            });
+
+            if (filtered.length === 0) {
+              alert("Tidak ada data untuk bulan ini");
+              return;
+            }
+
+            // buat CSV dengan tanggal diformat Indonesia penuh
+            const headers = Object.keys(filtered[0]);
+            const rows = filtered.map((r) =>
+              headers
+                .map((h) =>
+                  h === "Tanggal" ? `"${formatDateOnly(r[h])}"` : `"${r[h]}"`
+                )
+                .join(",")
+            );
+            const csvContent = [headers.join(","), ...rows].join("\n");
+
+            // download file
+            const blob = new Blob([csvContent], {
+              type: "text/csv;charset=utf-8;",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${sheet}_${bulan}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+          })
+          .catch((err) => console.error(err));
+      }
+
+      function exportToExcel(sheet) {
+        const bulan = document.getElementById("bulan").value; // format yyyy-mm
+        if (!bulan) {
+          alert("Pilih bulan dulu!");
+          return;
+        }
+
+        fetch(`${API_URL}?sheet=${sheet}`)
+          .then((res) => res.json())
+          .then((data) => {
+            // filter data sesuai bulan
+            const filtered = data.filter((row) => {
+              if (!row.Tanggal) return false;
+              const tgl = new Date(row.Tanggal);
+              const ym = `${tgl.getFullYear()}-${String(
+                tgl.getMonth() + 1
+              ).padStart(2, "0")}`;
+              return ym === bulan;
+            });
+
+            if (filtered.length === 0) {
+              alert("Tidak ada data untuk bulan ini");
+              return;
+            }
+
+            // format tanggal Indonesia penuh
+            const formatted = filtered.map((row) => ({
+              ...row,
+              Tanggal: formatDateOnly(row.Tanggal),
+            }));
+
+            // buat worksheet
+            const ws = XLSX.utils.json_to_sheet(formatted);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, sheet);
+
+            // simpan file
+            XLSX.writeFile(wb, `${sheet}_${bulan}.xlsx`);
+          })
+          .catch((err) => console.error(err));
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
